@@ -84,22 +84,30 @@ const OCRManager = {
             const text = result.data.text;
 
             console.log('OCR Raw text:', text);
+            console.log('OCR Confidence:', result.data.confidence);
 
             // Parse the extracted text
             const parsedData = this.parseConceptDisplay(text);
 
+            console.log('Parsed data:', parsedData);
+
+            // Determine if we got enough useful data
+            const hasUsefulData = parsedData.splitSeconds || parsedData.timeSeconds || parsedData.distance;
+
             return {
-                success: true,
+                success: hasUsefulData,
                 rawText: text,
                 data: parsedData,
-                confidence: result.data.confidence
+                confidence: result.data.confidence,
+                debugInfo: `Raw: "${text.substring(0, 200)}..." | Confidence: ${result.data.confidence}%`
             };
         } catch (error) {
             console.error('OCR processing failed:', error);
             return {
                 success: false,
                 error: error.message,
-                data: null
+                data: null,
+                debugInfo: `Error: ${error.message}`
             };
         }
     },
@@ -250,6 +258,7 @@ const OCRManager = {
 
     /**
      * Preprocess image for better LCD recognition
+     * Optimized for Concept 2 PM3/PM5 green LCD displays
      * @param {CanvasRenderingContext2D} ctx - Canvas context
      * @param {number} width - Image width
      * @param {number} height - Image height
@@ -258,19 +267,32 @@ const OCRManager = {
         const imageData = ctx.getImageData(0, 0, width, height);
         const data = imageData.data;
 
-        // Convert to grayscale and increase contrast
+        // For LCD displays, the digits are typically darker than the background
+        // Concept 2 has a green-ish LCD, so we look for dark pixels on light green background
+
         for (let i = 0; i < data.length; i += 4) {
-            // Grayscale
-            const gray = 0.299 * data[i] + 0.587 * data[i + 1] + 0.114 * data[i + 2];
+            const r = data[i];
+            const g = data[i + 1];
+            const b = data[i + 2];
 
-            // Increase contrast
-            const contrast = 1.5;
-            const factor = (259 * (contrast * 100 + 255)) / (255 * (259 - contrast * 100));
-            const newValue = Math.min(255, Math.max(0, factor * (gray - 128) + 128));
+            // Calculate luminance (perceived brightness)
+            const luminance = 0.299 * r + 0.587 * g + 0.114 * b;
 
-            // Threshold for LCD displays (make it more black and white)
-            const threshold = newValue > 140 ? 255 : 0;
+            // Also check if it's a greenish pixel (LCD background)
+            const isGreenish = g > r && g > b;
 
+            // LCD digits are dark, background is lighter (often greenish)
+            // Use adaptive threshold based on whether it looks like LCD background
+            let threshold;
+            if (isGreenish) {
+                // For green LCD areas, use lower threshold to catch dark digits
+                threshold = luminance < 120 ? 0 : 255;
+            } else {
+                // For other areas, standard threshold
+                threshold = luminance < 100 ? 0 : 255;
+            }
+
+            // Invert so digits are black on white (better for OCR)
             data[i] = threshold;
             data[i + 1] = threshold;
             data[i + 2] = threshold;

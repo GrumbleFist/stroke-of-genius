@@ -459,8 +459,16 @@ const App = {
 
             if (result.success && result.data) {
                 this.populateEntryForm(result.data, false);
+                if (result.rawText) {
+                    console.log('OCR succeeded. Raw text:', result.rawText);
+                }
             } else {
-                this.showToast('Could not read display. Please enter manually.', 'error');
+                // Show what OCR captured for debugging
+                const debugMsg = result.rawText
+                    ? `OCR read: "${result.rawText.substring(0, 100).replace(/\n/g, ' ')}..." but couldn't parse values.`
+                    : 'Could not read display.';
+                console.log('OCR Debug:', result);
+                this.showToast(debugMsg + ' Please enter manually.', 'error');
                 this.showManualEntry();
             }
 
