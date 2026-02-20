@@ -1,0 +1,467 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="theme-color" content="#4A90A4">
+    <meta name="description" content="Track your rowing progress with photo capture and OCR">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="apple-mobile-web-app-title" content="Stroke of Genius">
+
+    <title>Stroke of Genius</title>
+
+    <link rel="manifest" href="manifest.json">
+    <link rel="apple-touch-icon" href="icons/icon-192.svg">
+    <link rel="icon" type="image/svg+xml" href="icons/icon-192.svg">
+    <link rel="icon" type="image/png" href="icons/icon-192.png">
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div id="app">
+        <!-- Header -->
+        <header class="app-header">
+            <div class="header-content">
+                <div class="logo">
+                    <svg class="logo-icon" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <circle cx="20" cy="20" r="18" stroke="currentColor" stroke-width="2" fill="none"/>
+                        <path d="M10 25 Q20 15 30 25" stroke="currentColor" stroke-width="2" fill="none"/>
+                        <line x1="20" y1="12" x2="20" y2="22" stroke="currentColor" stroke-width="2"/>
+                    </svg>
+                    <h1>Stroke of Genius</h1>
+                </div>
+                <button id="settingsBtn" class="icon-btn" aria-label="Settings">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <circle cx="12" cy="12" r="3"/>
+                        <path d="M12 1v4M12 19v4M4.22 4.22l2.83 2.83M16.95 16.95l2.83 2.83M1 12h4M19 12h4M4.22 19.78l2.83-2.83M16.95 7.05l2.83-2.83"/>
+                    </svg>
+                </button>
+            </div>
+        </header>
+
+        <!-- Navigation -->
+        <nav class="bottom-nav">
+            <button class="nav-btn active" data-view="dashboard">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <rect x="3" y="3" width="7" height="9"/>
+                    <rect x="14" y="3" width="7" height="5"/>
+                    <rect x="14" y="12" width="7" height="9"/>
+                    <rect x="3" y="16" width="7" height="5"/>
+                </svg>
+                <span>Dashboard</span>
+            </button>
+            <button class="nav-btn" data-view="capture">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/>
+                    <circle cx="12" cy="13" r="4"/>
+                </svg>
+                <span>Capture</span>
+            </button>
+            <button class="nav-btn" data-view="history">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M12 8v4l3 3"/>
+                    <circle cx="12" cy="12" r="10"/>
+                </svg>
+                <span>History</span>
+            </button>
+            <button class="nav-btn" data-view="targets">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <circle cx="12" cy="12" r="10"/>
+                    <circle cx="12" cy="12" r="6"/>
+                    <circle cx="12" cy="12" r="2"/>
+                </svg>
+                <span>Targets</span>
+            </button>
+        </nav>
+
+        <!-- Main Content Views -->
+        <main class="main-content">
+            <!-- Dashboard View -->
+            <section id="dashboardView" class="view active">
+                <div class="dashboard-grid">
+                    <!-- Current Month Summary -->
+                    <div class="card summary-card">
+                        <h2>This Month</h2>
+                        <div class="summary-stats">
+                            <div class="stat">
+                                <span class="stat-value" id="monthSessions">0</span>
+                                <span class="stat-label">Sessions</span>
+                            </div>
+                            <div class="stat">
+                                <span class="stat-value" id="monthDistance">0</span>
+                                <span class="stat-label">Meters</span>
+                            </div>
+                            <div class="stat">
+                                <span class="stat-value" id="monthTime">0:00</span>
+                                <span class="stat-label">Total Time</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Target Progress -->
+                    <div class="card target-card">
+                        <h2>Monthly Target</h2>
+                        <div class="target-progress">
+                            <div class="progress-item">
+                                <div class="progress-header">
+                                    <span>Distance</span>
+                                    <span id="distanceProgress">0%</span>
+                                </div>
+                                <div class="progress-bar">
+                                    <div class="progress-fill" id="distanceBar" style="width: 0%"></div>
+                                </div>
+                                <span class="progress-detail" id="distanceDetail">0 / 0m</span>
+                            </div>
+                            <div class="progress-item">
+                                <div class="progress-header">
+                                    <span>Avg Split Target</span>
+                                    <span id="splitStatus">--</span>
+                                </div>
+                                <div class="progress-bar">
+                                    <div class="progress-fill split-bar" id="splitBar" style="width: 0%"></div>
+                                </div>
+                                <span class="progress-detail" id="splitDetail">Current: -- / Target: --</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Recent Performance Chart -->
+                    <div class="card chart-card">
+                        <h2>Split Trend</h2>
+                        <div class="chart-container">
+                            <canvas id="splitChart"></canvas>
+                        </div>
+                    </div>
+
+                    <!-- Last Session -->
+                    <div class="card last-session-card">
+                        <h2>Last Session</h2>
+                        <div id="lastSession" class="last-session-content">
+                            <p class="no-data">No sessions recorded yet</p>
+                        </div>
+                    </div>
+
+                    <!-- Quick Insights -->
+                    <div class="card insights-card">
+                        <h2>Insights</h2>
+                        <div id="insights" class="insights-list">
+                            <p class="no-data">Complete a few sessions to see insights</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Capture View -->
+            <section id="captureView" class="view">
+                <div class="capture-container">
+                    <div class="capture-instructions">
+                        <h2>Capture Your Workout</h2>
+                        <p>Take a photo of your Concept 2 display showing your workout summary.</p>
+                        <div class="tip-box">
+                            <strong>Tip:</strong> Press "Change Display" on your PM3 to show total meters alongside your split time.
+                        </div>
+                    </div>
+
+                    <!-- Camera Preview -->
+                    <div id="cameraContainer" class="camera-container hidden">
+                        <video id="cameraPreview" autoplay playsinline></video>
+                        <div class="camera-overlay">
+                            <div class="scan-region"></div>
+                        </div>
+                        <button id="captureBtn" class="capture-button">
+                            <svg viewBox="0 0 24 24" fill="currentColor">
+                                <circle cx="12" cy="12" r="10"/>
+                            </svg>
+                        </button>
+                    </div>
+
+                    <!-- Start Camera Button -->
+                    <button id="startCameraBtn" class="btn btn-primary btn-large">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/>
+                            <circle cx="12" cy="13" r="4"/>
+                        </svg>
+                        Open Camera
+                    </button>
+
+                    <!-- Or Manual Entry -->
+                    <div class="divider">
+                        <span>or enter manually</span>
+                    </div>
+
+                    <button id="manualEntryBtn" class="btn btn-secondary">
+                        Enter Data Manually
+                    </button>
+
+                    <!-- Processing State -->
+                    <div id="processingState" class="processing-state hidden">
+                        <div class="spinner"></div>
+                        <p>Analyzing display...</p>
+                        <div class="processing-progress">
+                            <div class="processing-bar" id="ocrProgress"></div>
+                        </div>
+                    </div>
+
+                    <!-- OCR Result / Manual Entry Form -->
+                    <div id="entryForm" class="entry-form hidden">
+                        <h3 id="entryFormTitle">Confirm Workout Data</h3>
+                        <p id="entryFormSubtitle" class="form-subtitle">Please verify the extracted data:</p>
+
+                        <div class="form-group">
+                            <label for="entryDate">Date</label>
+                            <input type="date" id="entryDate" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="entryTime">Workout Time (mm:ss)</label>
+                            <div class="time-inputs">
+                                <input type="number" id="entryTimeMin" min="0" max="999" placeholder="min" required>
+                                <span>:</span>
+                                <input type="number" id="entryTimeSec" min="0" max="59" placeholder="sec" required>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="entryDistance">Distance (meters)</label>
+                            <input type="number" id="entryDistance" min="0" max="100000" placeholder="e.g., 2000" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="entrySplit">Average Split (m:ss.s per 500m)</label>
+                            <div class="split-inputs">
+                                <input type="number" id="entrySplitMin" min="0" max="9" placeholder="m" required>
+                                <span>:</span>
+                                <input type="number" id="entrySplitSec" min="0" max="59" placeholder="ss" required>
+                                <span>.</span>
+                                <input type="number" id="entrySplitDec" min="0" max="9" placeholder="s">
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="entrySPM">Strokes per Minute (optional)</label>
+                            <input type="number" id="entrySPM" min="0" max="60" placeholder="e.g., 28">
+                        </div>
+
+                        <div class="form-group">
+                            <label for="entryNotes">Notes (optional)</label>
+                            <textarea id="entryNotes" rows="2" placeholder="How did you feel?"></textarea>
+                        </div>
+
+                        <div class="form-actions">
+                            <button id="cancelEntryBtn" class="btn btn-secondary">Cancel</button>
+                            <button id="saveEntryBtn" class="btn btn-primary">Save Workout</button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- History View -->
+            <section id="historyView" class="view">
+                <div class="history-container">
+                    <div class="history-header">
+                        <h2>Workout History</h2>
+                        <div class="history-filters">
+                            <select id="historyFilter">
+                                <option value="all">All Time</option>
+                                <option value="month">This Month</option>
+                                <option value="week">This Week</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div id="historyList" class="history-list">
+                        <p class="no-data">No workouts recorded yet</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Targets View -->
+            <section id="targetsView" class="view">
+                <div class="targets-container">
+                    <div class="card profile-card">
+                        <h2>Your Profile</h2>
+                        <div class="profile-info">
+                            <div class="profile-stat">
+                                <span class="label">Age</span>
+                                <span class="value">43</span>
+                            </div>
+                            <div class="profile-stat">
+                                <span class="label">Height</span>
+                                <span class="value">177cm</span>
+                            </div>
+                            <div class="profile-stat">
+                                <span class="label">Weight</span>
+                                <span class="value">80kg</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card current-targets-card">
+                        <h2>Current Monthly Targets</h2>
+                        <div id="currentTargets" class="targets-display">
+                            <div class="target-item">
+                                <div class="target-icon distance-icon">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                        <path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/>
+                                    </svg>
+                                </div>
+                                <div class="target-info">
+                                    <span class="target-label">Distance Goal</span>
+                                    <span class="target-value" id="targetDistance">--</span>
+                                </div>
+                            </div>
+                            <div class="target-item">
+                                <div class="target-icon split-icon">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                        <circle cx="12" cy="12" r="10"/>
+                                        <path d="M12 6v6l4 2"/>
+                                    </svg>
+                                </div>
+                                <div class="target-info">
+                                    <span class="target-label">Target Split</span>
+                                    <span class="target-value" id="targetSplit">--</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card progression-card">
+                        <h2>Your Progression</h2>
+                        <div class="chart-container">
+                            <canvas id="progressionChart"></canvas>
+                        </div>
+                    </div>
+
+                    <div class="card milestones-card">
+                        <h2>Milestones</h2>
+                        <div id="milestones" class="milestones-list">
+                            <!-- Populated by JS -->
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <!-- Settings Modal -->
+        <div id="settingsModal" class="modal hidden">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h2>Settings</h2>
+                    <button class="close-btn" id="closeSettingsBtn">&times;</button>
+                </div>
+                <div class="modal-body">
+                    <div class="settings-section">
+                        <h3>Profile</h3>
+                        <div class="form-group">
+                            <label for="settingsAge">Age</label>
+                            <input type="number" id="settingsAge" value="43" min="10" max="100">
+                        </div>
+                        <div class="form-group">
+                            <label for="settingsHeight">Height (cm)</label>
+                            <input type="number" id="settingsHeight" value="177" min="100" max="250">
+                        </div>
+                        <div class="form-group">
+                            <label for="settingsWeight">Weight (kg)</label>
+                            <input type="number" id="settingsWeight" value="80" min="30" max="200">
+                        </div>
+                    </div>
+
+                    <div class="settings-section">
+                        <h3>Data Management</h3>
+                        <button id="exportDataBtn" class="btn btn-secondary btn-full">
+                            Export Data (JSON)
+                        </button>
+                        <button id="importDataBtn" class="btn btn-secondary btn-full">
+                            Import Data
+                        </button>
+                        <input type="file" id="importFileInput" accept=".json" class="hidden">
+                        <button id="resetDataBtn" class="btn btn-danger btn-full">
+                            Reset All Data
+                        </button>
+                    </div>
+
+                    <div class="settings-section">
+                        <h3>About</h3>
+                        <p class="about-text">
+                            <strong>Stroke of Genius</strong> v1.0<br>
+                            A rowing progress tracker for Concept 2 ergometers.
+                        </p>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button id="saveSettingsBtn" class="btn btn-primary">Save Settings</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Edit Workout Modal -->
+        <div id="editModal" class="modal hidden">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h2>Edit Workout</h2>
+                    <button class="close-btn" id="closeEditBtn">&times;</button>
+                </div>
+                <div class="modal-body">
+                    <input type="hidden" id="editWorkoutId">
+
+                    <div class="form-group">
+                        <label for="editDate">Date</label>
+                        <input type="date" id="editDate" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Workout Time (mm:ss)</label>
+                        <div class="time-inputs">
+                            <input type="number" id="editTimeMin" min="0" max="999" placeholder="min" required>
+                            <span>:</span>
+                            <input type="number" id="editTimeSec" min="0" max="59" placeholder="sec" required>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="editDistance">Distance (meters)</label>
+                        <input type="number" id="editDistance" min="0" max="100000" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Average Split (m:ss.s per 500m)</label>
+                        <div class="split-inputs">
+                            <input type="number" id="editSplitMin" min="0" max="9" placeholder="m" required>
+                            <span>:</span>
+                            <input type="number" id="editSplitSec" min="0" max="59" placeholder="ss" required>
+                            <span>.</span>
+                            <input type="number" id="editSplitDec" min="0" max="9" placeholder="s">
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="editSPM">Strokes per Minute</label>
+                        <input type="number" id="editSPM" min="0" max="60">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="editNotes">Notes</label>
+                        <textarea id="editNotes" rows="2"></textarea>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button id="deleteWorkoutBtn" class="btn btn-danger">Delete</button>
+                    <button id="saveEditBtn" class="btn btn-primary">Save Changes</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Toast Notifications -->
+        <div id="toastContainer" class="toast-container"></div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+    <script src="db.js"></script>
+    <script src="targets.js"></script>
+    <script src="ocr.js"></script>
+    <script src="charts.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,22 @@
+# OS files
+.DS_Store
+Thumbs.db
+
+# Editor files
+*.swp
+*.swo
+.idea/
+.vscode/
+*.sublime-*
+
+# Local development
+node_modules/
+.env
+.env.local
+
+# Generated files (keep in case user wants to regenerate)
+# icons/*.png
+
+# Logs
+*.log
+npm-debug.log*

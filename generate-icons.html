@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Generate PWA Icons - Stroke of Genius</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            padding: 40px;
+            background: #f5f5f5;
+        }
+        h1 { color: #4A90A4; }
+        .icon-container {
+            display: flex;
+            gap: 40px;
+            flex-wrap: wrap;
+            margin: 20px 0;
+        }
+        .icon-box {
+            background: white;
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+        .icon-box h3 { margin: 0 0 10px; color: #333; }
+        canvas { display: block; margin: 10px 0; }
+        button {
+            background: #4A90A4;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+        button:hover { background: #3a7a8f; }
+        .instructions {
+            background: #fff3cd;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 30px;
+        }
+    </style>
+</head>
+<body>
+    <h1>Stroke of Genius - Icon Generator</h1>
+
+    <div class="instructions">
+        <strong>Instructions:</strong>
+        <ol>
+            <li>Open this file in a browser (Chrome recommended)</li>
+            <li>Click each "Download" button to save the PNG icons</li>
+            <li>Save them to the <code>icons/</code> folder as <code>icon-192.png</code> and <code>icon-512.png</code></li>
+        </ol>
+    </div>
+
+    <div class="icon-container">
+        <div class="icon-box">
+            <h3>192x192 Icon</h3>
+            <canvas id="canvas192" width="192" height="192"></canvas>
+            <button onclick="downloadIcon(192)">Download icon-192.png</button>
+        </div>
+
+        <div class="icon-box">
+            <h3>512x512 Icon</h3>
+            <canvas id="canvas512" width="512" height="512"></canvas>
+            <button onclick="downloadIcon(512)">Download icon-512.png</button>
+        </div>
+    </div>
+
+    <script>
+        function drawIcon(ctx, size) {
+            const scale = size / 192;
+
+            // Background gradient
+            const bgGrad = ctx.createLinearGradient(0, 0, size, size);
+            bgGrad.addColorStop(0, '#4A90A4');
+            bgGrad.addColorStop(1, '#7DB8C9');
+
+            // Draw background circle
+            ctx.beginPath();
+            ctx.arc(size/2, size/2, size/2, 0, Math.PI * 2);
+            ctx.fillStyle = bgGrad;
+            ctx.fill();
+
+            // Water waves
+            ctx.strokeStyle = 'rgba(255,255,255,0.4)';
+            ctx.lineWidth = 4 * scale;
+            ctx.lineCap = 'round';
+
+            // Wave 1
+            ctx.beginPath();
+            ctx.moveTo(20 * scale, 120 * scale);
+            ctx.quadraticCurveTo(48 * scale, 105 * scale, 76 * scale, 120 * scale);
+            ctx.quadraticCurveTo(104 * scale, 135 * scale, 132 * scale, 120 * scale);
+            ctx.quadraticCurveTo(160 * scale, 105 * scale, 188 * scale, 120 * scale);
+            ctx.stroke();
+
+            // Wave 2
+            ctx.globalAlpha = 0.7;
+            ctx.lineWidth = 3 * scale;
+            ctx.beginPath();
+            ctx.moveTo(10 * scale, 135 * scale);
+            ctx.quadraticCurveTo(38 * scale, 120 * scale, 66 * scale, 135 * scale);
+            ctx.quadraticCurveTo(94 * scale, 150 * scale, 122 * scale, 135 * scale);
+            ctx.quadraticCurveTo(150 * scale, 120 * scale, 178 * scale, 135 * scale);
+            ctx.stroke();
+
+            // Wave 3
+            ctx.globalAlpha = 0.5;
+            ctx.lineWidth = 2 * scale;
+            ctx.beginPath();
+            ctx.moveTo(0, 150 * scale);
+            ctx.quadraticCurveTo(28 * scale, 135 * scale, 56 * scale, 150 * scale);
+            ctx.quadraticCurveTo(84 * scale, 165 * scale, 112 * scale, 150 * scale);
+            ctx.quadraticCurveTo(140 * scale, 135 * scale, 168 * scale, 150 * scale);
+            ctx.quadraticCurveTo(180 * scale, 157 * scale, size, 150 * scale);
+            ctx.stroke();
+
+            ctx.globalAlpha = 1;
+
+            // Draw oar
+            ctx.save();
+            ctx.translate(96 * scale, 85 * scale);
+            ctx.rotate(-20 * Math.PI / 180);
+
+            // Oar shaft
+            ctx.fillStyle = '#F5F1E8';
+            ctx.beginPath();
+            ctx.roundRect(-4 * scale, -50 * scale, 8 * scale, 70 * scale, 4 * scale);
+            ctx.fill();
+
+            // Oar blade
+            ctx.beginPath();
+            ctx.ellipse(0, 35 * scale, 16 * scale, 25 * scale, 0, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Oar grip
+            ctx.fillStyle = '#E8DCC8';
+            ctx.beginPath();
+            ctx.roundRect(-6 * scale, -55 * scale, 12 * scale, 12 * scale, 2 * scale);
+            ctx.fill();
+
+            ctx.restore();
+
+            // Draw 'S'
+            ctx.fillStyle = 'rgba(255,255,255,0.9)';
+            ctx.font = `bold ${48 * scale}px Georgia, serif`;
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText('S', size/2, 75 * scale);
+        }
+
+        function downloadIcon(size) {
+            const canvas = document.getElementById(`canvas${size}`);
+            const link = document.createElement('a');
+            link.download = `icon-${size}.png`;
+            link.href = canvas.toDataURL('image/png');
+            link.click();
+        }
+
+        // Draw icons on load
+        window.onload = function() {
+            const ctx192 = document.getElementById('canvas192').getContext('2d');
+            const ctx512 = document.getElementById('canvas512').getContext('2d');
+
+            drawIcon(ctx192, 192);
+            drawIcon(ctx512, 512);
+        };
+    </script>
+</body>
+</html>
